@@ -1,0 +1,29 @@
+{
+  "id": "rust-sshift-stale-composer",
+  "kind": "bugfix",
+  "lang": "rust",
+  "repo": "/Users/justn/.agents/bench/repos/sshift",
+  "base_commit": "2309a6de5e540904491d89db9eb3c10efdc12bad",
+  "solution_commit": "fef18f2589f2c229060031112503408237496a41",
+  "subject": "Require a fresh composer after uncertain input and release sshift 0.2.1",
+  "test_cmd": "cd rust && CARGO_TARGET_DIR=$HOME/.agents/bench/cargo-target/sshift cargo test -q --locked",
+  "test_paths": [
+    "rust/src/prediction/tests.rs",
+    "rust/src/transport/herdr_tests.rs"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "화면이 다 안 그려졌거나 다른 창이 떠 있을 때 친 글자가 미리보기로 화면에 나와. 비밀번호 칸이면 큰일이니까 고쳐줘.",
+    "strict": "rust/src/prediction(필요하면 rust/src/agents)에서 미리보기가 다시 켜지는 조건을 엄격하게 해줘. codex(›), claude(❯), agy(>) 모두에 적용한다. (1) 입력창 근처에 'PIN:' 같은 민감한 글이 나오거나, 커서가 입력창을 떠나거나, 커서가 숨겨져 입력창을 알아볼 수 없는 동안 사용자가 키를 누르면 아무것도 미리 그리지 않고 미리보기를 막는다. 마우스 보고만 온 경우는 키 입력으로 치지 않는다. (2) 막힌 뒤에는 원격이 지금 입력창의 첫 줄 맨 앞에 기호를 실제로 다시 그렸을 때만 풀린다. 다른 줄에 찍힌 같은 기호, 창 제목이나 제어 문자열 속 기호, 커서만 제자리로 돌아온 것으로는 풀리지 않는다. (3) 입력창 전체가 다시 그려지면 바로 다음 키부터 미리보기가 된다. (4) transport에서 권한 파일이 사라진 동안 그려진 입력창은, 권한이 다시 생긴 뒤 커서 이동만 와서는 쓰지 않고 새로 그려져야 쓴다. 공개 함수 이름과 정상 입력 때의 미리보기는 그대로 둬. rust 폴더에서 'cargo test --locked'로 확인해. 테스트 파일은 수정하지 말고, 기존 테스트도 모두 통과해야 해.",
+    "mid": "rust/src/prediction에서, 입력창을 알아볼 수 없는 동안 키를 누른 뒤 화면에 입력창 기호(›, ❯, >)가 엉뚱한 자리에 다시 나오기만 해도 미리보기가 켜진다. 입력창이 그 자리에 새로 그려진 것을 확인하기 전에는 켜지면 안 돼. 권한 파일이 지워졌다 다시 생겼을 때도 예전 입력창을 믿으면 안 된다. codex, claude, agy 모두 해당돼. 테스트 파일은 수정하지 말고, 기존 테스트도 모두 통과해야 해."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-12-26T00:55:56+09:00",
+  "hide_tests": true,
+  "set": "r3",
+  "stable_grade": true
+}

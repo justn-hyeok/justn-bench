@@ -1,0 +1,27 @@
+{
+  "id": "go-gchat-long-korean-approval",
+  "kind": "bugfix",
+  "lang": "go",
+  "repo": "/Users/justn/.agents/bench/repos/gchat",
+  "base_commit": "1e14e1aaf514c43a25ae78978fbbe97945b7c897",
+  "solution_commit": "ccd8567df66099c248e61844fd1ac6ab6f2dc4d0",
+  "subject": "fix: keep long approvals readable and test the guards",
+  "test_cmd": "go test ./internal/app",
+  "test_paths": [
+    "internal/app/service_test.go"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 300,
+  "prompts": {
+    "loose": "긴 한국어 메시지를 수정하려고 하면 승인 창도 안 뜨고 막혀. 그리고 DM 방 이름이 승인 문구에 '?'로만 나와. 고쳐줘.",
+    "strict": "internal/app에서 두 가지를 고쳐줘. (1) policy.go의 App.confirm: 바꿀 글과 지금 글(old)이 각각 한글 4000자여도 승인 질문이 뜨고, 질문 문구에 두 글이 잘리지 않고 전부 들어가야 한다. 한도는 언어와 상관없이 질문 전체 12000글자다. 이를 넘으면(예: 한글 12001자 본문) 묻지 않고 지금처럼 작업을 막되, '확인 창 없음'이 아니라 너무 길다는 이유를 알려 준다. (2) rooms.go의 App.RoomName: 구글이 DM 상대의 이름을 주지 않아 이름이 '?'뿐이면 설정 폴더 names.json에 그 방 ID('spaces/A' 꼴)로 저장된 이름을 쓴다. 저장된 이름도 가림 규칙을 거쳐야 하고, 저장된 이름이 없으면 지금처럼 '?'를 돌려준다. 'go test ./internal/app'으로 확인해. 테스트 파일은 수정하지 말고, 기존 테스트도 모두 통과해야 해.",
+    "mid": "internal/app에서 두 가지를 고쳐줘. (1) 한국어 4000자짜리 메시지를 다른 4000자로 바꾸는 수정은 사람이 검토할 수 있어야 하는데, 승인을 묻기도 전에 막히거나 지금 글이 잘려 보인다. (2) RoomName이 상대 이름을 못 받은 DM에서 '?'만 돌려준다. 사용자가 저장해 둔 이름이 있으면 그걸 써야 해. 테스트 파일은 수정하지 말고, 기존 테스트도 모두 통과해야 해."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-12-26T00:55:56+09:00",
+  "hide_tests": true,
+  "set": "r3"
+}

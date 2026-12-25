@@ -1,0 +1,26 @@
+{
+  "id": "rust-brgr-prune-preserved-branch",
+  "kind": "feature",
+  "lang": "rust",
+  "repo": "/Users/justn/dev/brgr",
+  "base_commit": "875b761f503d5fc8e0939091e05ff0f1345731f2",
+  "solution_commit": "b4ee0b1958036dbcee00acb521488270c15b87af",
+  "subject": "feat(prune): delete task branches whose commits survive elsewhere (#71)",
+  "test_cmd": "CARGO_TARGET_DIR=$HOME/.agents/bench/cargo-target/brgr cargo test -q -p brgr-cli --test prune",
+  "test_paths": [
+    "crates/brgr-cli/tests/prune.rs"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "feature 브랜치에서 시작한 task 브랜치는 main으로 돌아오면 brgr prune이 영영 안 지워. 커밋이 다른 데 남아 있으면 지울 수 있게 해줘.",
+    "strict": "crates/brgr-cli/src/worktree_prune.rs의 brgr prune에서 task 브랜치(brgr/task-*) 삭제 규칙을 바꿔줘. 지금은 git branch -d(HEAD에 merge됐는지)에 맡겨서, feature 브랜치에서 시작한 task 브랜치는 main으로 돌아오면 unmerged로 판정돼 영원히 남는다. 새 규칙: 브랜치 tip이 HEAD의 조상이거나, 그 tip을 포함하는 다른 로컬 브랜치(refs/heads) 또는 remote-tracking 브랜치(refs/remotes)가 하나라도 있으면 커밋이 보존된 것으로 보고 삭제한다. 단 다른 refs/heads/brgr/task-* 브랜치는 같은 sweep에서 함께 지워질 수 있으니 보존처로 치지 않고, */HEAD 심볼릭 ref도 제외한다. 보존되지 않으면 브랜치를 남기고, 그 이유 문자열에 'found on no other branch or remote'라는 문구가 들어가야 한다(예: \"branch has commits not merged into the repository's HEAD and found on no other branch or remote; deleting it would lose them\"). 이 규칙을 orphan 브랜치 정리 경로(orphan_objection / reclaim)와 worktree 제거 뒤 브랜치를 지우는 remove 경로 둘 다에 적용해. 실제 삭제는 checkout된 브랜치를 거부하는 성질 때문에 git branch -D로 하되, 검사와 삭제 사이에 브랜치가 움직였으면('Deleted branch NAME (was ABBREV).'의 ABBREV가 검사한 tip과 다르면) 그 커밋으로 브랜치를 되살리고 남긴 것으로 보고해. 기존 prune 동작(report 모드, 미결정 revision 보호 등)은 그대로 유지해. 테스트 파일은 수정하지 마. 'cargo test -p brgr-cli --test prune'이 전부 통과하면 완료야.",
+    "mid": "crates/brgr-cli/src/worktree_prune.rs의 brgr prune이 task 브랜치(brgr/task-*)를 git branch -d 결과에만 맡겨서, feature 브랜치에서 시작한 task 브랜치는 main으로 돌아오면 영영 안 지워져. 커밋이 HEAD나 다른 브랜치·remote에 남아 있으면 지워도 되게 규칙을 바꿔줘. orphan 정리 경로와 worktree remove 경로 둘 다 적용하고, 지우지 않을 때는 이유를 보고해. 기존 prune 동작은 유지하고 테스트 파일은 수정하지 마. 'cargo test -p brgr-cli --test prune'이 통과하면 완료야."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-30T00:14:31+09:00",
+  "stable_grade": true
+}

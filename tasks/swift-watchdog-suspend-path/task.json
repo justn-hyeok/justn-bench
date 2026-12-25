@@ -1,0 +1,27 @@
+{
+  "id": "swift-watchdog-suspend-path",
+  "kind": "explore",
+  "lang": "swift",
+  "repo": "/Users/justn/dev/watchdog",
+  "base_commit": "935f0e23f6077905caad30a00152490a2acfd208",
+  "solution_commit": "863041f17db25bf1448b94a803daf687226bf489",
+  "subject": "Record the 0.3 design handoff and settle service-member labels",
+  "test_cmd": null,
+  "test_paths": [],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "메뉴에서 일시정지 누르면 실제로 프로세스 멈추는 데까지 코드가 어떻게 흘러가? 설명해줘.",
+    "strict": "코드는 수정하지 말고 읽기만 해서 답해줘. 질문: Watchdog 앱 메뉴에서 사용자가 어떤 프로세스의 '일시 정지'를 누르면 실제로 SIGSTOP이 전달될 때까지 어떤 경로를 거치는지 설명해. 다음을 반드시 포함해: (1) Watchdog/Services/ProcessMonitor.swift에서 진입하는 함수부터 인가 nonce를 발급(mint)하고 소비(consume)하는 함수까지의 호출 순서와 각 함수 이름, (2) 일회용 인가를 발급·소비하는 타입 이름과 그것이 정의된 파일, 그리고 소비 시 무엇(액션, 프로세스 identity, observation generation, 만료 시각)을 검증하는지, (3) SIGSTOP 직전에 정지 기록을 어디에(타입 이름) 쓰는지, 기록 쓰기에 실패하면 어떤 ProcessControlError 케이스를 던지며 프로세스는 멈추는지 여부, (4) 실제 시그널을 보내는 타입과 함수, 그리고 신호 전송이 실패했을 때 기록을 어떻게 정리하는지. 파일 경로와 타입/함수 이름을 정확히 적어줘."
+  },
+  "answer": {
+    "must_mention": [
+      "consumeAction",
+      "ProcessActionAuthorizationActor",
+      "SuspensionLedger",
+      "ledgerUnavailable"
+    ],
+    "threshold": 1.0
+  },
+  "added": "2026-10-30T00:12:13+09:00"
+}

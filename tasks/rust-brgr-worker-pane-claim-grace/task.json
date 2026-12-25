@@ -1,0 +1,27 @@
+{
+  "id": "rust-brgr-worker-pane-claim-grace",
+  "kind": "bugfix",
+  "lang": "rust",
+  "repo": "/Users/justn/dev/brgr",
+  "base_commit": "7fc4bbe6b24de569829121fef9d0b958282499c2",
+  "solution_commit": "cd9f373a1ed4bafc8d36d7712829d943cb4965dc",
+  "subject": "fix(cli): give a Herdr worker pane time to claim its task (#60)",
+  "test_cmd": "CARGO_TARGET_DIR=$HOME/.agents/bench/cargo-target/brgr cargo test -q -p brgr-cli --test cli_contract -- a_worker_pane_task_is_not_reaped_before_its_pane_can_claim_it",
+  "test_paths": [
+    "crates/brgr-cli/tests/cli_contract.rs"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "Herdr worker pane에 띄운 task가 가끔 pane이 뜨기도 전에 lost로 끝나버려. 고쳐줘.",
+    "strict": "crates/brgr-cli에서 Herdr worker pane에 배치된 task가 pane이 claim하기 전에 lost로 처리되는 문제를 고쳐줘. 지금 supervision.rs의 unstarted_admission_is_stale는 supervisor가 없는 admitted task를 launch 파일(launches/<task>.json) 수정 시각이 5초 이상 지나면 stale로 본다. 이걸 claimant별로 나눠: main.rs의 LaunchEnvelope에 #[serde(default)] claimant 필드를 추가하고, enum Claimant { Supervisor(기본값, detached brgr __supervise), WorkerPane(Herdr pane의 brgr plugin worker) }를 serde snake_case(\\\"supervisor\\\"/\\\"worker_pane\\\")로 직렬화해. admission.rs의 start_task는 plugin placement가 있고 실행이 Foreground가 아니면 WorkerPane, 그 외엔 Supervisor로 기록해. unstarted_admission_is_stale는 launch 파일을 읽어 claimant가 worker_pane이면 1분, 그 외(필드 없는 옛 envelope, 읽을 수 없는/깨진 JSON 포함)는 기존 5초를 grace로 쓴다. 즉 worker pane task는 launch 파일이 10초 지나도 status가 terminal이 아니어야 하고, 2분 지나면 terminal(lost)로 정리돼야 해. 테스트 파일은 수정하지 마. cargo test -p brgr-cli --test cli_contract가 깨지지 않고, 위 동작이 성립하면 완료야.",
+    "mid": "crates/brgr-cli의 admission/supervision 쪽 문제야. Herdr 플러그인 worker pane에 배치된 task는 Herdr가 pane을 열고 그 안에서 brgr plugin worker가 시작돼야 claim되는데, 그 사이에 다른 brgr 명령(예: brgr status)이 돌면 launch 파일이 몇 초만 지나도 task가 lost(terminal)로 기록된다. 바쁜 머신에서는 pane 뜨는 데 그보다 오래 걸려. worker pane이 claim할 시간을 충분히 주되, 정말 버려진 task는 결국 정리돼야 해. 테스트 파일은 수정하지 마."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-31T18:37:36+09:00",
+  "hide_tests": true,
+  "set": "r2"
+}

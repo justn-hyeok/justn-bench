@@ -1,0 +1,27 @@
+{
+  "id": "rust-brgr-pane-report-cancel",
+  "kind": "bugfix",
+  "lang": "rust",
+  "repo": "/Users/justn/dev/brgr",
+  "base_commit": "3ba8f3f15ec1c50e4cd96b95711af8befaab8413",
+  "solution_commit": "0f8f1ef51f33aa6b99ab35e78c5979a3759d9a29",
+  "subject": "fix(pane): complete on the report, and close panes left by stopped runs (#76)",
+  "test_cmd": "CARGO_TARGET_DIR=$HOME/.agents/bench/cargo-target/brgr cargo test -q -p brgr-cli --test cli_contract -- pane_mode_completes_on_the_report_without_ever_seeing_work cancelling_a_pane_mode_task_closes_its_pane",
+  "test_paths": [
+    "crates/brgr-cli/tests/cli_contract.rs"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 240,
+  "prompts": {
+    "loose": "pane 모드 워커가 일 다 끝냈는데 안 끝나고 계속 기다려. 취소해도 pane이 안 닫혀. 고쳐줘.",
+    "strict": "crates/brgr-cli/tests/cli_contract.rs의 pane_mode_completes_on_the_report_without_ever_seeing_work와 cancelling_a_pane_mode_task_closes_its_pane가 통과하게 해줘. (1) crates/brgr-cli/src/pane_adapter.rs의 drive 루프는 worked가 true일 때만 idle/done에서 보고서를 확인한다. 상태가 idle/done이고 report 파일이 있으면 working을 본 적이 없어도 바로 성공으로 끝내. working을 못 본 에이전트가 보고서 없이 idle이면 프롬프트 후 1분(UNSEEN_WORK_GRACE) 뒤부터 기존 REPORT_GRACE·리마인드 로직을 적용해. (2) 취소되면 runner가 pane을 닫기 전에 죽는다. run_pane_adapter가 pane을 연 직후 Paths에 추가한 pane_receipt(task, revision) 경로({runs}/{task}-r{revision}.pane.json)에 pane id·herdr binary·session을 원자적으로 기록하고, 정상 종료하면 지워. supervision.rs의 supervise는 run_fresh_controlled 결과와 상관없이 launch.pane_mode면 pane_adapter::close_leftover_pane(paths, task, revision, keep_pane)을 불러서, 남은 receipt가 있으면 지우고 keep_pane이 아니면 'pane close'를 호출하게 해. 테스트 파일은 수정하지 마. 위 두 테스트가 통과하면 완료야.",
+    "mid": "crates/brgr-cli/src/pane_adapter.rs의 pane 모드 실행에 문제가 두 개 있어. (1) 에이전트가 보고서를 다 썼는데도 Herdr가 working 상태를 한 번도 안 보여주면 run이 끝나지 않고 deadline까지 기다린다. (2) pane 모드 task를 brgr cancel로 취소하면 결과는 lost로 기록되지만 열었던 Herdr pane이 그대로 남는다. 둘 다 고쳐줘. 테스트 파일은 수정하지 마."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-31T00:15:46+09:00",
+  "set": "hard",
+  "stable_grade": true
+}

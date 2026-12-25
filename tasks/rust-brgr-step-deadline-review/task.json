@@ -1,0 +1,28 @@
+{
+  "id": "rust-brgr-step-deadline-review",
+  "kind": "review",
+  "lang": "rust",
+  "repo": "/Users/justn/dev/brgr",
+  "base_commit": "30ab661a67eb2fed23bffe946f8a408abf30ffc0",
+  "solution_commit": "29eb1c1aaa0f7f57cfc0bd4fa9899bbc175f2e84",
+  "subject": "feat(cli): add a per-step deadline to workflow steps (#196)",
+  "test_cmd": null,
+  "test_paths": [
+    "crates/brgr-cli/tests/workflow_e2e.rs"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "워크플로 step deadline 붙인 커밋인데 리뷰 좀 해줘.",
+    "strict": "워크플로 step별 deadline을 추가한 커밋을 리뷰해줘. 코드는 수정하지 말고 버그와 위험만 찾아. 범위는 crates/brgr-cli/src/task_commands.rs의 status 출력 변경, crates/brgr-cli/src/cli.rs와 admission.rs의 --step-deadline 처리, crates/brgr-cli/assets/brgr-workflow.mjs의 SDK 변경 전체야. 특히 (1) deadline의 시작 시각을 어디서 어떻게 얻는지와 그 값이 home 복사·revise·파일시스템 차이에도 안정적인지, (2) SDK가 사용자 입력(task 텍스트, step key 등)을 brgr CLI 인자로 넘길 때 clap이 그것을 옵션으로 오인할 수 있는지, (3) 남은 시간 계산·대기·취소 흐름과 timed_out 판정이 맞는지 확인해. 이슈마다 파일과 함수 이름, 실패하는 구체적 시나리오, 고치는 방향을 적고, 확신 없는 건 그렇다고 표시해.",
+    "mid": "워크플로 step별 deadline을 추가한 커밋을 리뷰해줘. 변경 범위는 crates/brgr-cli/src/task_commands.rs, cli.rs, admission.rs, crates/brgr-cli/assets/brgr-workflow.mjs야. 스타일 말고 실제 버그와 위험만 찾고, 문제마다 파일·함수·재현 조건·고치는 방법을 적어. 코드는 수정하지 마."
+  },
+  "answer": {
+    "must_mention": [
+      "created_at",
+      "runArgs"
+    ],
+    "threshold": 1.0
+  },
+  "added": "2026-10-30T00:15:36+09:00"
+}

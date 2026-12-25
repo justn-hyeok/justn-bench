@@ -1,0 +1,26 @@
+{
+  "id": "go-ghplus-profile-import",
+  "kind": "feature",
+  "lang": "go",
+  "repo": "/Users/justn/.agents/bench/repos/ghplus",
+  "base_commit": "29a0e2aa3d4a8cdfe1658073c4234204f28068c1",
+  "solution_commit": "8f9bbe36923b9200b0bf5e4494386a7003d1ec31",
+  "subject": "Import saved GitHub.com logins with a preview and per-account JSON results",
+  "test_cmd": "go test ./...",
+  "test_paths": [
+    "internal/cli/import_test.go"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 300,
+  "prompts": {
+    "loose": "gh에 이미 로그인해 둔 계정들을 ghplus 프로필로 한 번에 가져오는 명령을 넣어줘. 미리보기도 있으면 좋겠어.",
+    "strict": "ghplus profile import [--dry-run] [--json]을 추가해줘. (1) 계정 목록은 'gh auth status --hostname github.com --json hosts --jq <식>'을 이 순서로 불러 [{\"login\":...,\"state\":...}] 배열로 받는다. 명령 실패, 깨진 JSON, 빈 목록은 에러다. (2) 결과는 받은 순서대로 계정마다 한 행이고 internal/cli의 type importResult struct{Login, Profile, Status string}(JSON login/profile/status, 빈 profile은 생략)를 쓴다. 로그인과 프로필 이름은 대소문자를 구분하지 않고 비교한다. Status: 로그인 형식이 잘못됐으면 unavailable(이때 Login은 빈 문자열), state가 success가 아니면 unavailable, 이미 그 로그인의 프로필이 있으면 existing(Profile은 기존 이름), 같은 이름을 다른 로그인이 쓰면 conflict, 로그인이 프로필 이름 규칙에 안 맞으면(예: 65자) needs-alias, 나머지는 미리보기면 would-import, 아니면 로그인 이름 그대로 저장하고 imported. 목록에 대소문자만 다른 같은 로그인이 또 나오면 두 번째는 existing이다. (3) --dry-run은 아무것도 저장하지 않는다. --json은 행 배열을 표준 출력에 한 번 쓰고, 없으면 행마다 status, login, profile을 탭으로 구분해 쓴다. 두 옵션은 순서와 무관하게 한 번씩만 받고, 반복하거나 다른 인자가 있으면 사용법 에러다. 저장에 실패하면 에러를 돌려주고, --json일 때 에러도 기존 방식대로 JSON이어야 한다. (4) 도움말과 internal/agent/schema.go의 명령 목록에도 추가해. 'go test ./...'로 확인해. 테스트 파일은 수정하지 말고, 기존 테스트도 모두 통과해야 해.",
+    "mid": "ghplus profile import [--dry-run] [--json]을 추가해줘. gh에 저장된 github.com 로그인을 읽어 로그인과 같은 이름의 프로필로 등록하고, 계정마다 결과를 보여 준다. 결과 행은 internal/cli의 type importResult struct{Login, Profile, Status string}(JSON login/profile/status)이고 Status는 would-import, imported, existing, conflict, unavailable, needs-alias 중 하나다. 형식이 잘못된 로그인은 행의 login을 비운다. 계정 목록은 'gh auth status --hostname github.com --json hosts'에 --jq를 붙여 [{login,state}] 배열로 받는다. --dry-run은 아무것도 쓰지 않아. ghplus schema와 도움말에도 넣어줘. 테스트 파일은 수정하지 말고, 기존 테스트도 모두 통과해야 해."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-12-26T00:58:42+09:00",
+  "set": "r3"
+}

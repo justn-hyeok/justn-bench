@@ -1,0 +1,28 @@
+{
+  "id": "java-nova-named-query-duplicate",
+  "kind": "bugfix",
+  "lang": "java",
+  "repo": "/Users/justn/.agents/bench/repos/nova-reactive",
+  "base_commit": "3df08368c090049bc99df996f67a2a2f7fcfd662",
+  "solution_commit": "38e4f59c0c27fb2361715fbd9dea0acd5a7a6c5a",
+  "subject": "fix: reject duplicate named query declarations (#71)",
+  "test_cmd": "./gradlew --offline -q --console=plain :nova-project:nova-core:test --tests io.nova.query.jpql.NamedQueryRegistryTest",
+  "test_paths": [
+    "nova-project/nova-core/src/test/java/io/nova/query/jpql/NamedQueryRegistryTest.java"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "서로 다른 엔티티에 같은 이름 named query를 똑같이 선언해도 에러가 안 나. 고쳐줘.",
+    "strict": "nova-project/nova-core의 NamedQueryRegistry 생성자에서 서로 다른 클래스에 내용까지 같은 @NamedQuery를 선언하면 중복으로 거부되지 않고 조용히 통과한다. 중복 판정을 \"물리적으로 같은 선언인가\"로 해줘: annotation을 실제로 선언한 클래스, JPQL/native 종류, 그 클래스 안에서의 선언 순번이 모두 같을 때만 같은 선언으로 보고 넘어가고, 그 밖에 같은 이름이 다시 나오면 내용이 같든 다르든 NamedQueryException을 던져. 공통 @MappedSuperclass에 선언된 @NamedQuery/@NamedNativeQuery를 형제 엔티티 두 개로 다시 발견하는 경우는 허용되고 registry.contains(name)이 true여야 해. 에러 메시지는 \"Duplicate named query\" 문구를 유지하고, 새로 발견된 선언 클래스와 기존 선언 클래스의 전체 이름(Class.getName())을 둘 다 넣고, 각 선언의 종류를 \"@NamedQuery\" 또는 \"@NamedNativeQuery\"로 넣어. 엔티티 등록 순서를 뒤집어도 같아야 해. nova-core/src/main/java/io/nova/metadata/EntityMetadataFactory가 정의와 선언 클래스·순번을 함께 돌려주는 public 경로(예: NamedQueryDeclaration record와 namedQueryDeclarations(Class))를 제공하는 방식을 권장하고, 기존 namedQueryDefinitions(Class)의 결과와 lockMode/hints 검증은 그대로 둬. 테스트 파일은 수정하지 마. ./gradlew :nova-project:nova-core:test --tests io.nova.query.jpql.NamedQueryRegistryTest가 통과하면 완료야.",
+    "mid": "nova-core의 named query 등록(io.nova.query.jpql.NamedQueryRegistry, io.nova.metadata.EntityMetadataFactory) 쪽 문제야. 서로 다른 두 엔티티 클래스에 같은 이름·같은 쿼리의 @NamedQuery가 있으면 중복으로 거부돼야 하는데 그냥 통과한다. 반대로 공통 @MappedSuperclass 하나에 선언된 named query를 여러 하위 엔티티를 통해 다시 발견하는 건 중복이 아니어야 해. 중복 에러 메시지에는 충돌하는 두 선언 클래스 이름과 각각의 종류(@NamedQuery/@NamedNativeQuery)가 들어가야 한다. 테스트 파일은 수정하지 마."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-31T18:40:29+09:00",
+  "hide_tests": true,
+  "set": "r2",
+  "stable_grade": true
+}

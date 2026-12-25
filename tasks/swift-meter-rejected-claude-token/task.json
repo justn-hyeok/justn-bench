@@ -1,0 +1,28 @@
+{
+  "id": "swift-meter-rejected-claude-token",
+  "kind": "bugfix",
+  "lang": "swift",
+  "repo": "/Users/justn/dev/meter",
+  "base_commit": "d09ac38294f328dffecefc75ae1d36cc3872be4d",
+  "solution_commit": "c3308c79092e418fc7589a6bd94194eda652edae",
+  "subject": "Drop a Claude token the service refuses instead of staying broken",
+  "test_cmd": "swift test --filter aRejectedClaudeToken",
+  "test_paths": [
+    "Tests/MeterTests/SecretStoreTests.swift"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "Claude 사용량이 한동안 잘 나오다가 지금은 계속 실패해. 고쳐줘.",
+    "strict": "Tests/MeterTests/SecretStoreTests.swift의 aRejectedClaudeTokenIsDroppedSoCollectionFallsBackToTheKeychain 테스트가 통과하게 해줘. 배경: Claude 토큰은 Meter 저장소(store)에 저장된 토큰이 키체인보다 우선한다. 저장된 토큰을 서비스(사용량 엔드포인트)가 거절하면 그 토큰이 계속 우선 쓰여서 Meter가 고장난 채 남는다. 고칠 것: Sources/MeterCore/CredentialSource.swift의 ClaudeSubscriptionCredential.invalidate()는 지금 키체인 캐시(Keychain.forget)만 지운다. 여기에 저장된 .claude 시크릿도 지우도록 바꿔(store.setSecret(nil, for: .claude), 실패는 try?로 무시). 그러면 다음 token() 호출이 키체인의 세션 토큰으로 돌아간다. token()의 우선순위, 키체인 읽기 방식, 다른 공급자(Cursor, Codex 등)는 바꾸지 마. 테스트 파일은 수정하지 마. 완료 기준: 'swift test --filter aRejectedClaudeToken'이 통과.",
+    "mid": "Sources/MeterCore/CredentialSource.swift의 ClaudeSubscriptionCredential 문제야. 서비스가 거절한 Claude 토큰을 invalidate()로 버린 뒤에도 같은 실패가 계속된다. 테스트는 invalidate() 뒤에 저장소(store)에 남은 토큰이 있는지 확인해. 테스트 파일은 수정하지 마."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-31T18:43:58+09:00",
+  "hide_tests": true,
+  "set": "r2",
+  "stable_grade": true
+}

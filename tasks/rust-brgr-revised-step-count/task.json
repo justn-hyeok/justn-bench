@@ -1,0 +1,25 @@
+{
+  "id": "rust-brgr-revised-step-count",
+  "kind": "bugfix",
+  "lang": "rust",
+  "repo": "/Users/justn/dev/brgr",
+  "base_commit": "cfde4b0f765c2d39665812ecb3c6a45e9fe431f7",
+  "solution_commit": "30ab661a67eb2fed23bffe946f8a408abf30ffc0",
+  "subject": "fix(store): count a revised workflow step as unfinished until its newest revision is sealed (#195)",
+  "test_cmd": "CARGO_TARGET_DIR=$HOME/.agents/bench/cargo-target/brgr cargo test -q -p brgr-store --test workflow",
+  "test_paths": [
+    "crates/brgr-store/tests/workflow.rs"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "워크플로 step을 revise했는데 새 revision이 아직 안 끝났는데도 끝난 걸로 잡히는 것 같아. 고쳐줘.",
+    "strict": "crates/brgr-store/tests/workflow.rs의 a_revised_step_is_unfinished_until_its_newest_revision_is_sealed 테스트가 통과하게 해줘. 워크플로 step의 task가 revise되어 새 revision이 생기면, 그 최신 revision에 terminal result가 봉인되기 전까지 step은 미완료로 쳐야 해. 지금은 step 행에 기록된 처음 revision의 result만 보고 finished로 세고, 병렬 한도 검사도 같은 실수를 해서 슬롯이 일찍 풀린다. crates/brgr-store/src/workflow.rs에서 Store::workflow_step_counts와 병렬 한도에 쓰이는 unfinished_step_count의 SQL을 둘 다 task의 최신 revision(tasks 테이블의 MAX(revision)) 기준으로 판단하게 고쳐. 필요하면 crates/brgr-store/src/task.rs에 pub fn latest_revision(&self, task_id: TaskId) -> Result<u32, StoreError>를 추가해(task가 없으면 StoreError::TaskNotFound). 기존 public 시그니처와 스키마는 바꾸지 마. 테스트 파일은 수정하지 마. 'cargo test -p brgr-store --test workflow'가 전부 통과하면 완료야."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-30T00:11:52+09:00",
+  "stable_grade": true
+}

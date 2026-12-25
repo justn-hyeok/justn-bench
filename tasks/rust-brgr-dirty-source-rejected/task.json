@@ -1,0 +1,28 @@
+{
+  "id": "rust-brgr-dirty-source-rejected",
+  "kind": "bugfix",
+  "lang": "rust",
+  "repo": "/Users/justn/dev/brgr",
+  "base_commit": "cfb08107b687f551e2ab6e1a631998bc431dbc9a",
+  "solution_commit": "e3e221e1dacbdcb194b30e0dea51fe2a7a55c074",
+  "subject": "fix(workspace): reject omitted dirty source changes",
+  "test_cmd": "CARGO_TARGET_DIR=$HOME/.agents/bench/cargo-target/brgr cargo test -q -p brgr-cli --test cli_contract -- dirty_source_is_rejected_before_creating_a_task_worktree",
+  "test_paths": [
+    "crates/brgr-cli/tests/cli_contract.rs"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "brgr run 했는데 저장소에 커밋 안 한 변경이 있으면 워커가 그 변경을 전혀 못 봐. 고쳐줘.",
+    "strict": "crates/brgr-cli/src/main.rs의 run_task가 task worktree를 만들기 전에, --workspace(또는 현재 디렉터리)가 git 저장소이고 git status --porcelain 결과가 비어 있지 않으면(추적되지 않은 파일 포함) 실패하게 해줘. 실패 메시지에는 \"uncommitted changes\"가 들어가야 하고, 실패 시 {home}/worktrees/repo 디렉터리가 생기면 안 된다. 커밋되지 않은 변경이 없는 저장소는 기존처럼 동작해야 한다. 테스트 파일은 수정하지 마. cargo test -p brgr-cli --test cli_contract -- dirty_source_is_rejected_before_creating_a_task_worktree가 통과하면 완료야.",
+    "mid": "brgr run이 --workspace로 받은 저장소에 커밋되지 않은 변경이 있을 때, 그 변경이 조용히 빠진 채 task가 HEAD 기준으로 돌아간다. crates/brgr-cli/src/main.rs의 run_task와 workspace 준비 쪽 문제야. 테스트 파일은 수정하지 마."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-31T18:43:56+09:00",
+  "hide_tests": true,
+  "set": "r2",
+  "stable_grade": true
+}

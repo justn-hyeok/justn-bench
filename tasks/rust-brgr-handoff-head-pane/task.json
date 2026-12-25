@@ -1,0 +1,25 @@
+{
+  "id": "rust-brgr-handoff-head-pane",
+  "kind": "bugfix",
+  "lang": "rust",
+  "repo": "/Users/justn/dev/brgr",
+  "base_commit": "2828a44e875c0d4915e514881e5bd030872f3a97",
+  "solution_commit": "4886902715e179464b9096c6f8830a902f635329",
+  "subject": "fix(cli): record the new head's pane when a takeover commits (#179)",
+  "test_cmd": "CARGO_TARGET_DIR=$HOME/.agents/bench/cargo-target/brgr cargo test -q -p brgr-cli --test cli_contract a_new_head_receives_the_owners_completion_notices_after_a_handoff",
+  "test_paths": [
+    "crates/brgr-cli/tests/cli_contract.rs"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "head 넘긴 다음에 워커 완료 알림이 새 head 말고 예전 head pane으로 가. 고쳐줘.",
+    "strict": "crates/brgr-cli/tests/cli_contract.rs의 a_new_head_receives_the_owners_completion_notices_after_a_handoff 테스트가 통과하게 해줘. 완료 알림은 owner에 바인딩된 session에 기록된 pane으로 간다. 그런데 head takeover가 commit되거나(brgr head commit) 새 head가 head claim / head take로 지휘를 넘겨받으면 새 session이 바인딩만 되고 그 pane은 기록되지 않아서, 그 뒤 끝난 워커나 takeover가 다시 큐에 넣은 알림이 여전히 이전 head의 pane으로 간다. crates/brgr-cli/src/task_commands.rs의 bind가 하는 것처럼, 들어오는 head의 owner와 session에 대해 notification::register_current_surface로 현재 pane을 기록하고, 그 결과가 Ok(true)이면 store.pending_notification_tasks_for_session(session)의 각 task에 notification::spawn_for_task로 전달을 시작해. commit은 takeover 레코드의 owner_id와 to_session을, claim과 take는 task의 owner와 current_session()을 써. 이를 위해 crates/brgr-cli/src/head.rs의 run이 Result<Option<(OwnerId, String)>>를 돌려주게 하고 main.rs의 Command::Head 처리에서 async로 기록하는 방식을 권장해. 기록은 best effort라서 실패해도 명령을 실패시키지 말고 stderr에 'brgr completion notification remains queued: ...'만 찍어. 테스트 파일은 수정하지 마. 'cargo test -p brgr-cli --test cli_contract a_new_head_receives_the_owners_completion_notices_after_a_handoff'가 통과하면 완료야."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-30T00:12:34+09:00",
+  "stable_grade": true
+}

@@ -1,0 +1,27 @@
+{
+  "id": "go-ganbatte-doctor-fix-hint",
+  "kind": "bugfix",
+  "lang": "go",
+  "repo": "/Users/justn/.agents/bench/repos/ganbatte",
+  "base_commit": "59d0683ae600bcf0c7c989b3f6a9234be40d2a2f",
+  "solution_commit": "87642bb43dae25493f0715b85fe4cbe0b157d877",
+  "subject": "fix(cmd): improve release-readiness diagnostics",
+  "test_cmd": "go test ./cmd -run 'TestDoctor|TestRootCommand'",
+  "test_paths": [
+    "cmd/add_test.go"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 300,
+  "prompts": {
+    "loose": "gnb doctor가 고칠 수도 없는 문제에도 --fix 하라고 하고, 스크립트에서 gnb 그냥 치면 /dev/tty 에러가 나. 고쳐줘.",
+    "strict": "cmd/doctor.go와 cmd/root.go를 고쳐줘. (1) doctorCmd의 RunE에서 issues와 별도로 repairableIssues를 세서, 'Multiple config files found' 경고(설정 파일 여러 개)와 checkP10kOrdering이 true를 돌려준 경우에만 올려. 마지막 요약에서 '!fix && repairableIssues > 0'일 때만 \"Run 'gnb doctor --fix' to automatically fix repairable issues\"를 찍어. History file not found 같은 다른 문제만 있으면 이 줄이 나오면 안 된다. (2) RootCmd의 RunE에서 항목이 있어 TUI를 띄우기 직전에, os.Stdin이 문자 장치(os.ModeCharDevice)가 아니면 tea 프로그램을 시작하지 말고 \"TUI requires an interactive terminal; use 'gnb list' or 'gnb run <name>' in scripts\" 에러를 돌려줘. 에러 메시지에 '/dev/tty'가 들어가면 안 된다. Stat 실패도 비대화형으로 취급해. 테스트 파일은 수정하지 마. 'go test ./cmd -run \"TestDoctor|TestRootCommand\"'가 통과하면 완료야.",
+    "mid": "두 가지야. (1) cmd/doctor.go: gnb doctor가 history 파일 없음처럼 --fix로 고칠 수 없는 문제만 있을 때도 끝에 'Run 'gnb doctor --fix' to automatically fix repairable issues'를 출력한다. 고칠 수 있는 문제(여러 설정 파일 공존, p10k 순서)가 있을 때만 이 안내가 나와야 해. (2) cmd/root.go: 항목이 있는 상태에서 stdin이 터미널이 아닐 때 인자 없이 gnb를 실행하면 TUI가 뜨려다 /dev/tty 관련 에러로 죽는다. 이 경우 'TUI requires an interactive terminal'이 들어간 에러를 돌려줘야 해. 테스트 파일은 수정하지 마."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-31T18:37:13+09:00",
+  "hide_tests": true,
+  "set": "r2"
+}

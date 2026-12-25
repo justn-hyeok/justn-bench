@@ -1,0 +1,26 @@
+{
+  "id": "go-ghplus-origin-routes",
+  "kind": "feature",
+  "lang": "go",
+  "repo": "/Users/justn/.agents/bench/repos/ghplus",
+  "base_commit": "0ffb83a3df23a98af2c4bdde6b8a34897b74b336",
+  "solution_commit": "1237791e46addcdfc14e49fcdae89714003dc9b9",
+  "subject": "feat: select pinned profile defaults by GitHub origin owner or repository",
+  "test_cmd": "go test ./...",
+  "test_paths": [
+    "internal/cli/route_test.go"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 300,
+  "prompts": {
+    "loose": "저장소마다 ghplus use 하기 귀찮아. 회사 org 저장소면 회사 계정이 자동으로 잡히게 규칙을 정할 수 있게 해줘. 엉뚱한 계정이 잡히면 절대 안 돼.",
+    "strict": "origin 주소로 기본 프로필을 고르는 규칙을 추가해줘. 명령: ghplus profile route OWNER[/REPO] NAME(만들거나 바꾸기), profile unroute OWNER[/REPO], profile routes. 저장: 프로필 폴더(…/ghplus/profiles) 옆 …/ghplus/routes에 규칙마다 일반 파일 하나, owner 규칙의 파일 이름은 소문자 owner다. 내용은 기존 checkout 바인딩과 같은 '프로필<TAB>로그인' 한 줄이고 만들 때의 로그인을 고정한다. internal/profile의 Routes() (string, error)는 'acme<TAB>work<TAB>alice-work'처럼 소문자 대상, 프로필, 로그인을 줄마다 파일 이름 순으로 돌려준다. 규칙 이름 꼴이 아닌 파일(.tmp 등)은 무시하고, 로그인이 고정되지 않은 규칙 파일은 목록과 선택 모두에서 에러다. 다만 profile route로 덮어쓰면 복구된다. 선택: --profile과 checkout 바인딩이 규칙보다 우선하고, owner/repo 규칙이 owner 규칙보다 우선하며, 대소문자는 구분하지 않는다. 규칙으로 고른 결과를 checkout에 저장하지 않고, unbind하면 다시 규칙이 적용된다. 확인되지 않은 .ghplus 힌트 에러는 그대로다. 규칙의 프로필이 지워졌으면 profile.ErrNotFound, 로그인이 바뀌었으면 profile.ErrMismatch이고 다른 규칙으로 넘어가지 않는다. origin: https://github.com/O/R, git@github.com:O/R, ssh://git@github.com/O/R(끝의 .git과 / 허용)만 인정한다. origin이 없거나 URL이 여러 개이거나, 다른 호스트, 사용자 정보가 든 https, 경로가 더 있거나 쿼리가 붙은 주소, 저장소 이름이 비었거나 '.', '..', '.git'이면 프로필을 고르지 않고 기존 '프로필 없음' 상태가 된다. 잘못된 대상(../foo, acme/.., a/b/c), 없는 프로필, 인자 부족은 에러다. 도움말과 internal/agent/schema.go에도 명령을 추가해. 'go test ./...'로 확인해. 테스트 파일은 수정하지 말고, 기존 테스트도 모두 통과해야 해.",
+    "mid": "origin 주소의 owner나 owner/repo마다 기본 프로필을 정하는 기능을 추가해줘. 명령은 ghplus profile route OWNER[/REPO] NAME, profile unroute OWNER[/REPO], profile routes이고, 목록은 internal/profile의 Routes() (string, error)가 '대상<TAB>프로필<TAB>로그인' 줄로 돌려준다. 규칙은 프로필 폴더 옆 routes 폴더에 규칙마다 파일 하나로, 만들 때의 로그인을 고정해 저장한다. 직접 묶은 checkout이 항상 우선이고 owner/repo 규칙이 owner 규칙보다 우선이다. GitHub.com의 https·ssh origin만 인정하고 애매하면 프로필을 고르지 마. ghplus schema와 도움말에도 넣어줘. 테스트 파일은 수정하지 말고, 기존 테스트도 모두 통과해야 해."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-12-26T00:56:16+09:00",
+  "set": "r3"
+}

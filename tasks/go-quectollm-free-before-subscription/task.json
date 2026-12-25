@@ -1,0 +1,27 @@
+{
+  "id": "go-quectollm-free-before-subscription",
+  "kind": "bugfix",
+  "lang": "go",
+  "repo": "/Users/justn/.agents/bench/repos/quectollm",
+  "base_commit": "d3076abc5833e238a2c7b0d4ed499462eb4f74a7",
+  "solution_commit": "596c5e56bb1e17e0958bcef7cbff895ecf92712a",
+  "subject": "Respect OpenCode Go model APIs and try remaining free routes before subscriptions",
+  "test_cmd": "go test .",
+  "test_paths": [
+    "engine_test.go"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 300,
+  "prompts": {
+    "loose": "auto로 보내면 무료 모델이 아직 남아 있는데도 구독 모델로 넘어가 버려. 고쳐줘.",
+    "strict": "engine.go의 NewEngine이 고르는 시도 순서를 고쳐줘. 재현: command/first(무료), command/second(무료), plan-token/paid(Tier 2)가 있고 first가 429를 내면, model auto 요청은 command/second로 가야 하는데 지금은 plan-token/paid로 간다. 조건: Tier가 0인 경로는 공급자가 같아도 모두 첫 유료 시도보다 앞에 온다. 유료 경로끼리는 지금처럼 공급자마다 한 번씩 시도한 뒤에 같은 구독의 다른 모델을 시도한다. 이름을 지정한 모델, 엔드포인트 선택, 쿨다운 동작은 그대로 둬. 'go test .'로 확인해. 테스트 파일은 수정하지 말고, 기존 테스트도 모두 통과해야 해.",
+    "mid": "engine.go의 자동 라우팅에서, 무료 모델 하나가 429를 내면 같은 공급자의 다른 무료 모델이 남아 있는데도 구독(plan-*) 모델로 먼저 넘어간다. model이 auto일 때 무료 경로를 다 써 본 다음에 유료 경로로 가야 해. 테스트 파일은 수정하지 말고, 기존 테스트도 모두 통과해야 해."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-12-26T00:56:00+09:00",
+  "hide_tests": true,
+  "set": "r3"
+}

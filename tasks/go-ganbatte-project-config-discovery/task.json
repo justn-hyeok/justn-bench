@@ -1,0 +1,27 @@
+{
+  "id": "go-ganbatte-project-config-discovery",
+  "kind": "feature",
+  "lang": "go",
+  "repo": "/Users/justn/.agents/bench/repos/ganbatte",
+  "base_commit": "c90a137b2aaf255cbe2f7e4ac927e56c9946df55",
+  "solution_commit": "9ce355a9e1ca1a8dff59855c625b74510985b6e8",
+  "subject": "feat(config): secure project config discovery",
+  "test_cmd": "go test ./internal/config -run 'TestLoadScoped_(GlobalOnly|ProjectParentDiscovery|Skips|NoConfig)'",
+  "test_paths": [
+    "internal/config/scope_test.go"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 300,
+  "prompts": {
+    "loose": "프로젝트 하위 폴더에서 gnb 돌리면 루트의 .ganbatte.toml을 못 찾아. 위로 올라가면서 찾게 해줘. 남이 심어둔 설정은 읽으면 안 되고.",
+    "strict": "internal/config/scope.go의 project scope 탐색을 바꿔줘. 현재 디렉토리에서 시작해 루트까지 위로 올라가며 각 디렉토리에서 .ganbatte.toml, .ganbatte.yaml, .ganbatte.yml, .ganbatte.json 순서로 찾는다. 시작 디렉토리가 아닌 상위 디렉토리의 파일은 그 디렉토리에 .git, .hg, .svn 중 하나가 있을 때만 인정해. 찾은 파일은 안전할 때만 쓴다: Lstat 기준 심볼릭 링크가 아니고 일반 파일이며, other-writable(0o002) 권한이 없고, 현재 사용자(euid) 소유여야 하고, 그 파일이 있는 디렉토리도 other-writable이 아니고 현재 사용자 소유여야 한다. 안전하지 않은 파일은 건너뛰고 계속 탐색해. 소유자 검사는 internal/config/owner_unix.go(//go:build !windows, syscall.Stat_t의 Uid)와 owner_windows.go(항상 true)로 나눠. 설정을 못 찾으면 지금처럼 Project는 nil이다. 진입점은 LoadScoped() 그대로 두고, Stat이 IsNotExist가 아닌 에러를 내면 에러로 돌려줘. 테스트 파일은 수정하지 마. 'go test ./internal/config -run \"TestLoadScoped_(GlobalOnly|ProjectParentDiscovery|Skips|NoConfig)\"'가 통과하면 완료야.",
+    "mid": "internal/config/scope.go의 project scope 로딩(loadFromScope(\"project\"))은 지금 현재 디렉토리의 .ganbatte.*만 본다. 하위 디렉토리에서 실행해도 상위의 프로젝트 설정을 찾도록 바꾸되, 신뢰할 수 없는 설정 파일(심볼릭 링크, 남이 쓸 수 있는 파일 등)은 읽지 않게 해줘. 진입점은 기존 LoadScoped() 그대로야. 테스트 파일은 수정하지 마."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-31T18:37:44+09:00",
+  "hide_tests": true,
+  "set": "r2"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "go-quectollm-model-shared-limits",
+  "kind": "feature",
+  "lang": "go",
+  "repo": "/Users/justn/.agents/bench/repos/quectollm",
+  "base_commit": "df2e2f27a866f9108a44d394c0c4f7278b3be7d8",
+  "solution_commit": "8e32ea06e76cd3f1b9034da05800f13242b505bb",
+  "subject": "Enforce model limits, shared monthly budgets and temporary token increases",
+  "test_cmd": "go test .",
+  "test_paths": [
+    "ledger_test.go",
+    "policy_test.go"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 300,
+  "prompts": {
+    "loose": "가상 키에 모델별 한도랑 여러 키가 같이 쓰는 월 예산, 잠깐 토큰 더 주는 기능을 넣어줘.",
+    "strict": "가상 키에 세 가지 한도를 추가해줘. 형식(필드 순서 유지): keys.go에 type modelLimit struct{RPM, TPM, MonthlyTokens int64}(rpm/tpm/monthly_tokens), virtualKey에 ModelLimits map[string]modelLimit(model_limits, 키 '공급자/모델'), SharedBudget string(shared_budget), ExtraTokens int64(extra_tokens), ExtraUntil string(extra_until, RFC3339). policy.go에 type sharedBudget struct{Tokens int64; USD float64}(tokens/usd), gatewayPolicy에 SharedBudgets map[string]sharedBudget(shared_budgets). ledger.go에 type ledgerLimits struct{model string; pool int64; budget sharedBudget}를 만들고 ledger.reserve의 가변 pool 인자를 ledgerLimits 하나로 바꿔라. 한도 규칙: 모델 RPM은 그 키가 그 모델에 이번 분 예약한 횟수이고 정산해도 줄지 않는다. TPM은 이번 분, MonthlyTokens는 이번 달 토큰이며 정산 때 실제 사용량으로 맞춘다. 공유 예산은 같은 이름을 쓰는 모든 키의 이번 달 토큰과 USD를 합쳐 센다. 하나라도 넘으면 429이고, 거절된 예약은 어떤 사용량도 바꾸지 않는다. 추가 토큰은 ExtraUntil 전까지만, 0보다 큰 일·주·월 한도에만 더한다. policyStore.hold는 키가 가리키는 공유 예산이 정책에 없거나, USD 한도가 있는데 모델 가격을 모르면 429다. engine에서는 한 모델이 자기 한도에 걸려도 같은 공급자의 다른 모델을 계속 시도한다. ledger.usage(id)에는 'models'(map[string]modelLimit)와 'shared'(map[string]sharedBudget)로 현재 사용량을 넣는다. 검증: 없는 공유 예산, 음수이거나 전부 0인 모델 한도, 기한 없는 추가 토큰(또는 그 반대), 늘릴 토큰 한도가 없는 추가 토큰은 키 생성에서 400. 정책의 공유 예산은 토큰이나 USD가 하나 이상 있어야 하고 없으면 prepare가 에러다. 'go test .'로 확인해. reserve를 부르는 기존 테스트의 호출부는 새 형식으로 맞춰도 되지만 검사 내용은 바꾸지 마.",
+    "mid": "가상 키에 세 가지 한도를 추가해줘. (1) ModelLimits map[string]modelLimit(JSON model_limits, 키는 '공급자/모델', modelLimit{RPM, TPM, MonthlyTokens int64}). (2) SharedBudget string(shared_budget): gatewayPolicy.SharedBudgets map[string]sharedBudget(shared_budgets, sharedBudget{Tokens int64; USD float64})의 월 예산을 여러 키가 함께 쓴다. (3) ExtraTokens int64와 ExtraUntil string(extra_tokens, extra_until RFC3339): 그 시각까지 일·주·월 토큰 한도를 늘린다. ledger.reserve의 마지막 인자는 가변 pool 대신 ledgerLimits{model string, pool int64, budget sharedBudget} 하나로 바꾸고, ledger.usage 결과에 models(map[string]modelLimit)와 shared(map[string]sharedBudget)를 추가해. 한도를 넘으면 429, 잘못된 설정은 400이다. 테스트 파일은 수정하지 말고, 기존 테스트도 모두 통과해야 해."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-12-26T00:56:09+09:00",
+  "set": "r3"
+}

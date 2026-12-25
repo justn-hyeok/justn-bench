@@ -1,0 +1,28 @@
+{
+  "id": "swift-meter-cache-foreign",
+  "kind": "bugfix",
+  "lang": "swift",
+  "repo": "/Users/justn/dev/meter",
+  "base_commit": "7d84f97a6521ac766c405258992fb05d9a0df6ec",
+  "solution_commit": "22d3847fe5abe82eaf3295efbbc0262f7eb0ff8d",
+  "subject": "Fix code review findings on the token ledger branch",
+  "test_cmd": "swift test --filter UsageCacheTests",
+  "test_paths": [
+    "Tests/MeterTests/UsageCacheTests.swift"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "새 버전 Meter 한 번 켰다가 옛 버전으로 돌아오니까 캐시된 사용량이 전부 사라졌어. 고쳐줘.",
+    "strict": "Tests/MeterTests/UsageCacheTests.swift가 통과하게 해줘. Sources/MeterCore/UsageCache.swift의 private Document 디코딩이 snapshots를 [UsageSnapshot]으로 한 번에 디코드해서, 모르는 provider(예: 'from-the-future')가 하나라도 있으면 문서 전체가 실패한다. 고칠 것: (1) snapshots 배열을 원소별로 디코드해서 UsageSnapshot으로 읽히는 것만 snapshots에 넣고, 못 읽는 원소는 원래 JSON 그대로 별도 필드(예: foreign)에 보관해. 임의 JSON 값을 그대로 보존하는 Codable 타입(null/bool/number/string/array/object)을 같은 파일에 만들어 써도 돼. (2) 인코딩할 때 snapshots 배열에 읽은 스냅샷 다음에 보관해 둔 원소들을 그대로 이어서 써서, save 후에도 모르는 provider 항목이 파일에 남게 해. version/attempts/invalidations의 기존 형식과 decodeIfPresent 동작은 유지해. UsageCache의 public API는 바꾸지 마. 테스트 파일은 수정하지 마. 완료 기준: 'swift test --filter UsageCacheTests'가 통과.",
+    "mid": "Sources/MeterCore/UsageCache.swift의 UsageCache 문제야. 더 새로운 Meter 빌드가 같은 캐시 파일(usage-cache.json)에 이 빌드가 모르는 provider id의 스냅샷을 쓰고 나면, 이 빌드는 나머지 provider의 캐시도 하나도 못 읽고(isReadable도 false), 다시 저장하면 새 빌드가 쓴 항목도 없어진다. 테스트는 UsageCache(fileURL:)의 save/read/isReadable만 쓴다. 테스트 파일은 수정하지 마."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-31T18:38:28+09:00",
+  "hide_tests": true,
+  "set": "r2",
+  "stable_grade": true
+}

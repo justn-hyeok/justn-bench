@@ -1,0 +1,25 @@
+{
+  "id": "swift-watchdog-unpushed-commits",
+  "kind": "bugfix",
+  "lang": "swift",
+  "repo": "/Users/justn/dev/watchdog",
+  "base_commit": "22d0c382e0e2b561995d2b3db0dbd90ebaa7f31a",
+  "solution_commit": "83ca92befc63db5699d7b6b4cf0daca881956687",
+  "subject": "Report commits missing from every remote when a worktree has no upstream",
+  "test_cmd": "xcodebuild -project Watchdog.xcodeproj -scheme Watchdog -configuration Debug -derivedDataPath \"${BENCH_DD:-${TMPDIR:-/tmp}/bench-dd-$(pwd | shasum | cut -c1-12)}\" CODE_SIGNING_ALLOWED=NO test -only-testing:WatchdogTests/WorktreeStateResolverTests",
+  "test_paths": [
+    "WatchdogTests/WorktreeStateResolverTests.swift"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "에이전트가 새 브랜치에 커밋만 해두면 워치독이 그 워크트리를 깨끗하다고 보여줘. 고쳐줘.",
+    "strict": "WatchdogTests/WorktreeStateResolverTests.swift가 통과하게 해줘. 문제: WatchdogCore/Services/WorktreeStateResolver.swift의 WorktreeStateResolver.lookup이 'git status --porcelain=v2 --branch' 출력만 parseStatus로 해석하는데, upstream이 없는 브랜치(새 로컬 브랜치)나 detached HEAD에서는 git이 ahead/behind 줄을 안 찍어서 원격 어디에도 없는 커밋이 있어도 .clean으로 나와. 고칠 것: (1) status 출력에 '# branch.upstream ' 줄이 없고 '# branch.oid (initial)'도 아니면 upstream이 없는 것으로 판단해. (2) 그때만 같은 runner로 'git for-each-ref --count=1 --format=%(refname) refs/remotes'를 실행해서 원격 ref가 하나도 없으면(로컬 전용 저장소) 기존 결과를 그대로 반환해. (3) 원격이 있으면 'git rev-list --count HEAD --not --remotes'로 원격에 없는 커밋 수를 세고, 0보다 크면 verdict를 .dirty로, detail은 기존 detail(예: 브랜치명)과 '원격에 없는 N커밋'을 ' · '로 이어 붙여(기존 detail이 nil이면 '원격에 없는 N커밋'만). 추가 git 호출이 실패하면 기존 상태를 그대로 반환해. upstream이 있는 경우의 동작과 기존 캐시/동시성 로직은 바꾸지 마. 테스트 파일은 수정하지 마. 완료 기준: 'xcodebuild -project Watchdog.xcodeproj -scheme Watchdog -configuration Debug -derivedDataPath \"$HOME/.agents/bench/dd/watchdog\" CODE_SIGNING_ALLOWED=NO test -only-testing:WatchdogTests/WorktreeStateResolverTests'가 통과."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-30T00:10:24+09:00",
+  "stable_grade": true
+}

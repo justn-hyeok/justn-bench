@@ -1,0 +1,27 @@
+{
+  "id": "rust-brgr-pane-shell-busy",
+  "kind": "bugfix",
+  "lang": "rust",
+  "repo": "/Users/justn/dev/brgr",
+  "base_commit": "bd2774099c20d937a972736e8fce8b31d1d1f93b",
+  "solution_commit": "cfa4a197a3a819374d594dd4963a845af23f1624",
+  "subject": "fix(cli): make pane mode survive a slow shell and report its failures (#57)",
+  "test_cmd": "CARGO_TARGET_DIR=$HOME/.agents/bench/cargo-target/brgr cargo test -q -p brgr-cli --test cli_contract -- pane_mode_waits_for_the_new_pane_shell pane_mode_failure_closes_the_pane_and_names_the_cause",
+  "test_paths": [
+    "crates/brgr-cli/tests/cli_contract.rs"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "pane 모드로 돌리면 가끔 시작하자마자 lost로 죽고, 왜 죽었는지도 안 나오고 pane도 그대로 남아. 고쳐줘.",
+    "strict": "pane 모드 실행을 고쳐줘. (1) crates/brgr-cli/src/pane_adapter.rs의 drive에서 herdr agent start가 에러 코드 agent_pane_busy로 실패하면 실패시키지 말고 pane을 연 시점부터 최대 20초(SHELL_READY) 동안 250ms 간격으로 같은 agent start를 재시도해. 예를 들어 처음 세 번 busy면 네 번째 시도로 성공해 run이 candidate로 끝나야 한다(agent start 호출은 정확히 4번). agent_not_ready는 기존처럼 announce_blocked 후 wait_ready로 기다리고, 그 밖의 실패는 기존처럼 \\\"Herdr could not start the {kind} agent: {failure}\\\"로 bail해. (2) run_pane_adapter는 지금 성공했을 때만 pane close를 부른다. keep_pane이 아니면 실패한 run도 pane을 닫아. (3) crates/brgr-core/src/lib.rs의 finish_execution에서 DelegatedExternal 실행이 유효한 결과 없이 끝나 Lost로 기록할 때, 오류 문구를 \\\"the Herdr-backed worker did not provide a valid final result\\\"로 바꾸고 adapter stderr의 마지막 비어 있지 않은 줄이 있으면 \\\": <그 줄>\\\"을 붙여(앞의 \\\"Error: \\\" 접두어는 떼고, 제어 문자는 빼고, 300자까지). 그래서 agent start가 agent_kind_unknown으로 실패하면 결과 error에 \\\"could not start the claude agent\\\"와 \\\"agent_kind_unknown\\\"이 둘 다 들어가야 해. unresolved_effects 문구의 \\\"OMP worker\\\"도 \\\"worker\\\"로 일반화해. 테스트 파일은 수정하지 마. cargo test -p brgr-cli --test cli_contract의 pane 모드 테스트들이 통과하면 완료야.",
+    "mid": "crates/brgr-cli/src/pane_adapter.rs의 pane 모드 실행(그리고 그 결과를 봉인하는 brgr-core)에 문제가 있어. (1) 새로 split한 pane의 shell이 아직 준비 안 됐을 때 Herdr가 agent start를 agent_pane_busy로 거절하면, 그 한 번에 task가 lost로 끝난다. (2) agent start가 다른 이유로 실패해 run이 lost가 되면 열었던 pane이 닫히지 않고 남는다. (3) 그때 결과의 error는 \\\"Herdr-backed OMP wrapper did not provide a valid final result\\\" 같은 일반 문구뿐이라 실제 실패 원인(adapter가 남긴 에러)을 알 수 없다. 셋 다 고쳐줘. 테스트 파일은 수정하지 마."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-31T18:38:51+09:00",
+  "hide_tests": true,
+  "set": "r2"
+}

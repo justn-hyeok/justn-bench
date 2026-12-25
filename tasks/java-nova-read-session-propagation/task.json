@@ -1,0 +1,27 @@
+{
+  "id": "java-nova-read-session-propagation",
+  "kind": "bugfix",
+  "lang": "java",
+  "repo": "/Users/justn/.agents/bench/repos/nova-reactive",
+  "base_commit": "54947451fba5b41c1ddfa12a111f154d2c367c47",
+  "solution_commit": "9f5f69ca699b3063e13a94952fc45b133bebfb31",
+  "subject": "fix: distinguish active transactions from read sessions (#74)",
+  "test_cmd": "./gradlew --offline -q --console=plain :nova-project:nova-r2dbc:test --tests io.nova.r2dbc.R2dbcTransactionManagerTest",
+  "test_paths": [
+    "nova-project/nova-r2dbc/src/test/java/io/nova/r2dbc/R2dbcTransactionManagerTest.java"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "inReadSession 안에서 inTransaction 돌리면 트랜잭션이 안 열리고 그냥 autocommit으로 써져. 고쳐줘.",
+    "strict": "nova-project/nova-r2dbc/src/main/java/io/nova/r2dbc/R2dbcTransactionManager.java의 inTransaction은 Reactor context에 CONNECTION_KEY가 있으면 활성 트랜잭션으로 취급한다. 그런데 withConnection(read session)도 같은 키로 커넥션만 바인딩하므로, read session 안의 REQUIRED/MANDATORY/SUPPORTS는 트랜잭션 없는 커넥션에 join하고 NESTED는 트랜잭션 없는 커넥션에 savepoint를 만든다. \"커넥션이 바인딩됨\"과 \"트랜잭션이 활성\"을 구분해줘. 트랜잭션을 새로 시작하거나(runInNewTransaction) join하거나 savepoint로 들어갈 때만 활성 트랜잭션 표시를 context에 넣고, propagation 판단은 그 표시로 해. 기대 동작: read session 안에서 REQUIRED·NESTED·REQUIRES_NEW는 각각 새 커넥션을 빌려 BEGIN/COMMIT하는 자체 트랜잭션을 연다(read 커넥션 1개 + 3개 = create 4번, begin 3번, commit 3번, close 4번). MANDATORY는 IllegalStateException. SUPPORTS·NOT_SUPPORTED·NEVER는 hasActiveTransaction()이 false인 context를 받고, read session의 커넥션을 context의 CONNECTION_KEY에 그대로 유지해 새 커넥션을 빌리지 않는다. 실제 트랜잭션 안의 NOT_SUPPORTED는 지금처럼 커넥션과 트랜잭션 표시를 둘 다 지워 suspend해야 하고, 실제 트랜잭션 안의 기존 동작(REQUIRED join, NESTED savepoint 등)은 바뀌면 안 돼. 테스트 파일은 수정하지 마. ./gradlew :nova-project:nova-r2dbc:test --tests io.nova.r2dbc.R2dbcTransactionManagerTest가 통과하면 완료야.",
+    "mid": "nova-r2dbc의 R2dbcTransactionManager 문제야. withConnection(read session)으로 커넥션만 바인딩된 스코프 안에서 inTransaction을 호출하면, 실제 트랜잭션이 없는데도 이미 트랜잭션이 있는 것처럼 동작해서 BEGIN/COMMIT 없이 실행된다. read session 안에서도 propagation별로 \"활성 트랜잭션 없음\"일 때의 의미대로 동작해야 하고, 트랜잭션이 필요 없는 propagation은 read session 커넥션을 그대로 재사용해야 해. 테스트 파일은 수정하지 마."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-31T18:41:00+09:00",
+  "hide_tests": true,
+  "set": "r2"
+}

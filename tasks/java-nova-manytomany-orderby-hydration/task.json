@@ -1,0 +1,28 @@
+{
+  "id": "java-nova-manytomany-orderby-hydration",
+  "kind": "bugfix",
+  "lang": "java",
+  "repo": "/Users/justn/.agents/bench/repos/nova-reactive",
+  "base_commit": "9f5f69ca699b3063e13a94952fc45b133bebfb31",
+  "solution_commit": "3236ed192992e3126770902b8465e06546f08a21",
+  "subject": "fix: honor ManyToMany OrderBy during hydration (#75)",
+  "test_cmd": "./gradlew --offline -q --console=plain :nova-project:nova-r2dbc:test --tests io.nova.r2dbc.integration.ManyToManyIntegrationTest",
+  "test_paths": [
+    "nova-project/nova-r2dbc/src/test/java/io/nova/r2dbc/integration/ManyToManyIntegrationTest.java"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 900,
+  "prompts": {
+    "loose": "@ManyToMany 컬렉션에 @OrderBy를 달아 놨는데 findById로 읽으면 정렬이 안 먹어. 고쳐줘.",
+    "strict": "nova-project/nova-core/src/main/java/io/nova/core/SimpleReactiveEntityOperations.java에서 @ManyToMany 컬렉션을 채울 때 필드에 붙은 @OrderBy 값(예: \"title DESC, id ASC\")을 적용해 정렬해. link 테이블 삽입 순서나 대상 id 순서를 그대로 쓰면 안 돼. 소유 측(@JoinTable)과 역방향(mappedBy) 컬렉션 모두 같은 규칙을 따르고, findById와 findAll 결과가 같아야 해. @OrderBy가 없는 컬렉션은 지금 동작을 그대로 둬. 테스트 파일은 수정하지 마. ./gradlew --offline :nova-project:nova-r2dbc:test --tests io.nova.r2dbc.integration.ManyToManyIntegrationTest 가 통과하면 완료야.",
+    "mid": "nova-core의 SimpleReactiveEntityOperations에서 @ManyToMany 연관 컬렉션을 조회할 때(hydration) 쪽 문제야. nova-r2dbc의 ManyToManyIntegrationTest가 기대하는 정렬을 봐줘. 테스트 파일은 수정하지 마."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-31T18:46:33+09:00",
+  "hide_tests": true,
+  "set": "r2",
+  "stable_grade": true
+}

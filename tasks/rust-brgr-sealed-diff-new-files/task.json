@@ -1,0 +1,28 @@
+{
+  "id": "rust-brgr-sealed-diff-new-files",
+  "kind": "bugfix",
+  "lang": "rust",
+  "repo": "/Users/justn/dev/brgr",
+  "base_commit": "1e26c5dbc57abd9552c1b7465c6c9a65cac328d4",
+  "solution_commit": "1cc6fdab58705cd53f27494953e167ce89b2f9c0",
+  "subject": "fix(core): include new files in the sealed diff (#54)",
+  "test_cmd": "CARGO_TARGET_DIR=$HOME/.agents/bench/cargo-target/brgr cargo test -q -p brgr-cli --test cli_contract -- sealed_evidence_is_reviewed_before_separate_conflict_checked_integration",
+  "test_paths": [
+    "crates/brgr-cli/tests/cli_contract.rs"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "워커가 만든 새 파일이 brgr 결과에 안 들어와. 기존 파일 수정은 들어가는데 새 파일만 빠져서 accept 하면 덜 된 변경이 적용돼. 고쳐줘.",
+    "strict": "crates/brgr-core/src/lib.rs의 sealed diff 수집(bounded_git_diff 쪽)이 워커가 만들고 아직 git add 하지 않은 새 파일(git이 무시하는 파일은 제외)도 patch에 포함하게 해줘. 요청하지 않은 evidence 파일(report.md, screen.png 같은 것)은 patch에 들어가면 안 된다. 기존 파일 수정, 삭제, 저장소 index는 바뀌면 안 된다. 테스트 파일은 수정하지 마. cargo test -p brgr-cli --test cli_contract -- sealed_evidence_is_reviewed_before_separate_conflict_checked_integration가 통과하면 완료야.",
+    "mid": "--capture-diff로 봉인되는 patch에서 워커가 새로 만든 파일이 빠진다. 봉인 과정(crates/brgr-core)과 accept 후 brgr apply 흐름에 문제가 있어. 테스트 파일은 수정하지 마."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-31T18:44:23+09:00",
+  "hide_tests": true,
+  "set": "r2",
+  "stable_grade": true
+}

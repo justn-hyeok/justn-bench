@@ -1,0 +1,25 @@
+{
+  "id": "swift-watchdog-login-reregister",
+  "kind": "bugfix",
+  "lang": "swift",
+  "repo": "/Users/justn/dev/watchdog",
+  "base_commit": "ac84f7d4631844fe0336186dcc6b32183c63d1bb",
+  "solution_commit": "672b9df0d1a9906dd52a6889a0223b9f08df718b",
+  "subject": "Re-register the login item after an update",
+  "test_cmd": "xcodebuild -project Watchdog.xcodeproj -scheme Watchdog -configuration Debug -derivedDataPath \"${BENCH_DD:-${TMPDIR:-/tmp}/bench-dd-$(pwd | shasum | cut -c1-12)}\" CODE_SIGNING_ALLOWED=NO test -only-testing:WatchdogTests/LaunchAtLoginControllerTests",
+  "test_paths": [
+    "WatchdogTests/LaunchAtLoginControllerTests.swift"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "앱 업데이트하고 나면 로그인 시 자동 실행이 꺼져 있어. 고쳐줘.",
+    "strict": "WatchdogTests/LaunchAtLoginControllerTests.swift가 통과하게 해줘. 배경: 베타는 ad-hoc 서명이라 업데이트할 때마다 코드 identity가 바뀌고, SMAppService가 이전에 등록했던 앱을 .notFound로 보고해. 그런데 Watchdog/Services/LaunchAtLoginController.swift의 registerByDefaultIfNeeded()는 'launchAtLogin.didAutoRegister' 플래그가 한 번 true가 되면 이를 사용자가 직접 지운 것으로 보고 다시 등록하지 않아. 고칠 것: (1) LaunchAtLoginController.init에 마지막 인자로 'currentBuild: String = LaunchAtLoginController.bundleBuild'를 추가하고 저장해. (2) 'nonisolated static var bundleBuild: String'을 추가해서 Bundle.main의 CFBundleShortVersionString과 CFBundleVersion으로 '버전 (빌드)' 형식 문자열을 반환해(없으면 '?'). (3) UserDefaults 키 'launchAtLogin.registeredBuild'에 등록된 빌드를 기록해: 상태가 .enabled/.requiresApproval일 때와 register() 성공 직후. (4) 상태가 .notFound이고 기록된 빌드가 currentBuild와 다르면(기록이 없는 경우 포함) didAutoRegister가 true여도 다시 register()해. 단 'launchAtLogin.userOptedOut'이 true면 절대 등록하지 마. 같은 빌드에서 .notFound면 기존처럼 등록하지 않아. 테스트 파일은 수정하지 마. 완료 기준: 'xcodebuild -project Watchdog.xcodeproj -scheme Watchdog -configuration Debug -derivedDataPath \"$HOME/.agents/bench/dd/watchdog\" CODE_SIGNING_ALLOWED=NO test -only-testing:WatchdogTests/LaunchAtLoginControllerTests'가 통과."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-30T00:11:10+09:00",
+  "stable_grade": true
+}

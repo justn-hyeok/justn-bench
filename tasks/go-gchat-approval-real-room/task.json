@@ -1,0 +1,29 @@
+{
+  "id": "go-gchat-approval-real-room",
+  "kind": "bugfix",
+  "lang": "go",
+  "repo": "/Users/justn/.agents/bench/repos/gchat",
+  "base_commit": "a90fe993511543f1c6ef8b865a99708a6cf72ee1",
+  "solution_commit": "1834f86be055737f308ac67d7f512e1cd898e1e3",
+  "subject": "fix: show the real room in approvals and guard aliases",
+  "test_cmd": "go test ./internal/app ./internal/bridge",
+  "test_paths": [
+    "internal/app/service_test.go",
+    "internal/bridge/approval_test.go",
+    "internal/bridge/host_test.go"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 300,
+  "prompts": {
+    "loose": "gchat MCP에서 모델이 별칭을 다른 방으로 바꿔 놓으면, 보내기 승인 창에는 익숙한 별칭만 떠서 엉뚱한 방인 걸 알 수가 없어. 막아줘.",
+    "strict": "gchat MCP의 승인을 속일 수 없게 internal/app과 internal/bridge를 고쳐줘. (1) 방 이름은 저장된 별칭이 아니라 Client로 GET spaces/<ID>를 불러 얻은 displayName이다(DM이면 참여자 이름). 방 목록 전체를 다시 부르지 않는다. 보내기·수정·삭제 승인 질문에 '별칭 → 방 이름 (spaces/ID)' 꼴로 넣어라(예: 'Real A (spaces/A)'). (2) Preview에 JSON 필드 room을 추가해 MCP의 draft와 preview가 방 이름을 담아 돌려준다. send 도구 입력에는 room과 space를 추가하고, id·hash·target·text와 함께 전부 preview와 같을 때만 보낸다. (3) cli 도구에서 target add, target remove(옵션이 어느 자리에 있든)와 attach-save --dir은 실행 전에 기존 승인 질문 방식으로 'Run' 승인을 받는다. 질문에는 실행할 명령과, 인자에 있는 spaces/ID의 진짜 이름이 나온다. 승인하지 않으면 실행하지 않고 'did not approve'가 든 stderr를 돌려준다. 질문을 띄울 수 없는 원격 클라이언트에는 기존 cannotAsk 에러를 준다. (4) edit 승인 질문에는 새 글과 지금 글이 모두 나오고, 승인된 수정 직전에 원본을 설정 폴더 backup/ 아래 .json 파일로 하나 남긴다. 취소하면 남기지 않는다. (5) 원격 서버가 자식 명령을 실행할 때 환경 변수 GCHAT_REMOTE=1을 넣고, app.New는 이 값이 1이면 저장된 가림 예외(Allow)를 비워 둔다. 원격에서 막던 명령은 그대로 막는다. 'go test ./internal/app ./internal/bridge'로 확인해. 테스트 파일은 수정하지 말고, 기존 테스트도 모두 통과해야 해.",
+    "mid": "gchat MCP의 승인을 속일 수 없게 해줘. 승인 질문에는 별칭만이 아니라 구글에서 받은 진짜 방 이름(GET spaces/ID)과 방 ID가 '이름 (spaces/ID)' 꼴로 나와야 하고, draft/preview 결과와 send 도구 입력에 room(진짜 방 이름)과 space(방 ID)가 들어가 서로 같을 때만 보내야 해. cli 도구로 target add/remove를 하거나 attach-save에 --dir을 주면 먼저 승인을 받고, 승인하지 않으면 'did not approve'가 든 stderr를 돌려줘. 메시지 수정 승인에는 지금 글도 보여 주고, 삭제 때처럼 원본을 backup 폴더에 백업해. 원격(GCHAT_REMOTE=1)으로 실행된 명령에는 이 컴퓨터에 저장된 가림 예외를 적용하지 마. 테스트 파일은 수정하지 말고, 기존 테스트도 모두 통과해야 해."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-12-26T00:58:37+09:00",
+  "hide_tests": true,
+  "set": "r3"
+}

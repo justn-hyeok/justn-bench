@@ -1,0 +1,28 @@
+{
+  "id": "go-ganbatte-save-format-review",
+  "kind": "review",
+  "lang": "go",
+  "repo": "/Users/justn/.agents/bench/repos/ganbatte",
+  "base_commit": "e72bd5f1ff6c56d30d250a554f9145c2abc2bc32",
+  "solution_commit": "210be8e65df5cb8294065ecb4c02acfd678486c8",
+  "subject": "fix: cross-platform export, SaveGlobal format detection, schema version consistency",
+  "test_cmd": null,
+  "test_paths": [],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "이 커밋 리뷰해줘. 문제 있으면 알려줘.",
+    "strict": "이 커밋을 리뷰해줘. 범위는 internal/config/config.go의 SaveGlobal 변경과, 같은 글로벌 설정을 읽는 쪽(config.go의 로딩 함수들, scope.go)이야. 목적은 글로벌 설정을 사용자가 쓰던 형식(toml/yaml/json) 그대로 저장하는 것. 저장하는 쪽과 읽는 쪽이 같은 파일을 가리키는지, 디렉토리 상태(파일 없음·하나·여러 개)마다 따져봐. 문제마다 파일과 식별자(이름 그대로), 실패하는 구체적 상황, 고치는 방향을 적고, 확신 없는 건 그렇다고 표시해. 스타일 지적은 빼고 실제 버그만. 파일은 수정하지 마.",
+    "mid": "이 커밋에서 internal/config/config.go의 SaveGlobal 포맷 감지 변경을 리뷰해줘. 글로벌 설정 디렉토리(~/.config/ganbatte)에 형식이 다른 설정 파일이 여러 개 있을 때 저장과 로딩이 어떻게 동작하는지 따져서, 사용자가 추가한 alias가 사라져 보이는 것 같은 실제 버그만 찾아줘. 문제마다 해당 함수 이름과 재현 상황을 적어줘. 파일은 수정하지 마."
+  },
+  "answer": {
+    "must_mention": [
+      "LoadWithMeta",
+      "detectGlobalConfig",
+      "config.json"
+    ],
+    "threshold": 0.67
+  },
+  "added": "2026-10-31T18:38:14+09:00",
+  "set": "r2"
+}

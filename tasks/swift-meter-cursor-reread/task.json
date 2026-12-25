@@ -1,0 +1,28 @@
+{
+  "id": "swift-meter-cursor-reread",
+  "kind": "bugfix",
+  "lang": "swift",
+  "repo": "/Users/justn/dev/meter",
+  "base_commit": "7c5201774ea09ea3b3acc51b71087c02ae7ee079",
+  "solution_commit": "e41627d9038a878f5724945b47a7b7a4f28e8765",
+  "subject": "Read Cursor's keychain token again when the cached one has expired",
+  "test_cmd": "swift test --filter CredentialTests",
+  "test_paths": [
+    "Tests/MeterTests/CredentialTests.swift"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "cursor-agent login으로 다시 로그인했는데 Meter는 계속 Cursor 로그인하라고 떠. 고쳐줘.",
+    "strict": "Tests/MeterTests/CredentialTests.swift가 통과하게 해줘. 배경: 키체인 읽기(Keychain.genericPassword)는 프로세스 수명 동안 캐시되므로, 만료된 토큰을 한 번 읽으면 cursor-agent login이 새 토큰을 써도 계속 같은 만료 토큰이 돌아온다. 고칠 것: Sources/MeterCore/CredentialSource.swift의 CursorSessionCredential에서 토큰을 고르는 과정(readTokens를 순서대로 읽고 만료까지 60초 이내인 토큰은 건너뜀)이 CredentialError.signInRequired로 끝나면, invalidate()로 캐시를 지우고 readTokens 전체를 딱 한 번 다시 읽어. 두 번째도 실패하면 그 오류를 그대로 던져. KeychainError 같은 다른 오류일 때는 다시 읽지 마. 기존 동작(앱 DB → 키체인 순서, 만료 토큰 건너뛰기, 쿠키 형식, init(readTokens:now:) 시그니처)은 바꾸지 마. 테스트 파일은 수정하지 마. 완료 기준: 'swift test --filter CredentialTests'가 통과.",
+    "mid": "Sources/MeterCore/CredentialSource.swift의 CursorSessionCredential 문제야. Meter가 떠 있는 동안 Cursor 토큰이 만료되면 authHeaders()가 signInRequired를 던지는데, 그 뒤 사용자가 cursor-agent login으로 키체인에 새 토큰을 넣어도 Meter를 재시작하기 전까지 계속 같은 오류가 난다. 테스트는 CursorSessionCredential(readTokens:now:) 이니셜라이저로 토큰 읽기 함수를 주입해서 확인해. 테스트 파일은 수정하지 마."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-31T18:37:15+09:00",
+  "hide_tests": true,
+  "set": "r2",
+  "stable_grade": true
+}

@@ -1,0 +1,27 @@
+{
+  "id": "rust-brgr-dispatcher-removed-home",
+  "kind": "bugfix",
+  "lang": "rust",
+  "repo": "/Users/justn/dev/brgr",
+  "base_commit": "1735c03006c796ba606422aa1c6fb40fd8cc0197",
+  "solution_commit": "c1865683ffea973040acf601ec5db0aea48ac6dd",
+  "subject": "fix(cli): stop a notification dispatcher whose control home is gone (#49)",
+  "test_cmd": "CARGO_TARGET_DIR=$HOME/.agents/bench/cargo-target/brgr cargo test -q -p brgr-cli --test cli_contract -- a_dispatcher_exits_when_its_control_home_is_removed",
+  "test_paths": [
+    "crates/brgr-cli/tests/cli_contract.rs"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "테스트 돌리고 나면 brgr __notify 프로세스가 계속 남아서 쌓여. 고쳐줘.",
+    "strict": "crates/brgr-cli/src/notification.rs의 deliver_pending polling 루프를 고쳐줘. 열린 SQLite 연결은 DB 파일이 unlink된 뒤에도 그 파일을 계속 읽을 수 있어서, control home이 지워져도 store 호출이 에러 없이 성공하고 dispatcher는 MAX_LIFETIME(24시간)까지 돈다. 루프의 매 반복 시작에서 store의 DB 파일(paths.store.join(\\\"brgr.sqlite3\\\"))이 더 이상 존재하지 않으면 Ok(())로 즉시 반환해. task가 아직 terminal이 아니어도(취소하지 않아도) home 삭제만으로 dispatcher가 수 초 안에 끝나야 하고, home이 그대로면 기존처럼 계속 polling해야 한다. 다른 동작은 바꾸지 마. 테스트 파일은 수정하지 마. cargo test -p brgr-cli --test cli_contract가 깨지지 않고 위 동작이 성립하면 완료야.",
+    "mid": "crates/brgr-cli/src/notification.rs의 per-task 알림 dispatcher(brgr __notify TASK, deliver_pending)가 최대 24시간 polling한다. 그런데 그 dispatcher가 쓰던 control home(--home 디렉터리)이 통째로 지워져도 프로세스가 끝나지 않고 계속 돈다. 테스트 스위트가 임시 home을 지울 때마다 하나씩 남는다. run이 끝나지 않았더라도 home이 사라지면 dispatcher가 곧 종료되게 고쳐줘. 실제 설치된 home 동작은 바꾸지 마. 테스트 파일은 수정하지 마."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-31T18:40:22+09:00",
+  "hide_tests": true,
+  "set": "r2"
+}

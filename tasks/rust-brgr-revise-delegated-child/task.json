@@ -1,0 +1,27 @@
+{
+  "id": "rust-brgr-revise-delegated-child",
+  "kind": "bugfix",
+  "lang": "rust",
+  "repo": "/Users/justn/dev/brgr",
+  "base_commit": "b67125ecab20b5ce68dd5cec4d00d1c7b1079fa6",
+  "solution_commit": "161075ad0e055277f77541cf8bc5d31d880c4613",
+  "subject": "fix(bridge): preserve delegated revisions and terminal mailboxes",
+  "test_cmd": "CARGO_TARGET_DIR=$HOME/.agents/bench/cargo-target/brgr cargo test -q -p brgr-cli --test cli_contract -- rejected_delegated_child_revises_inside_parent_git_worktree owner_and_worker_exchange_questions_and_replies_during_one_attempt",
+  "test_paths": [
+    "crates/brgr-cli/tests/cli_contract.rs"
+  ],
+  "setup_cmd": null,
+  "timeout_s": 600,
+  "prompts": {
+    "loose": "위임된 자식 task를 reject하고 revise하면 workspace overlap 에러가 나. 끝난 워커는 메시지도 못 읽어. 고쳐줘.",
+    "strict": "crates/brgr-cli/tests/cli_contract.rs의 rejected_delegated_child_revises_inside_parent_git_worktree와 owner_and_worker_exchange_questions_and_replies_during_one_attempt가 통과하게 해줘. (1) crates/brgr-cli/src/main.rs의 revise_task는 StartOptions.parent를 항상 None으로 넘긴다. store.delegation_parent(task)로 기존 위임 부모 (task, attempt)를 읽어서 넘겨. brgr-store의 task 기록(record_task 계열)은 delegation_edges에 이미 기록된 부모가 있으면 같은 부모로 온 요청만 받고, 새 edge는 다시 넣지 마. 부모 없이 온 revision이나 이미 있는 task에 새 부모를 붙이려는 요청은 StoreError::InvalidDelegationParent로 거절해. idempotent 재시도에도 같은 비교를 적용해. (2) crates/brgr-cli/src/message.rs의 authorized_attempt는 require_active가 false일 때(읽기·ack)도 active attempt와 같아야 통과시킨다. crates/brgr-store/src/message.rs에 pub fn message_attempt_belongs_to_task(&self, task_id: TaskId, attempt_id: AttemptId) -> Result<bool, StoreError>를 추가하고, require_active가 false면 그것으로 판단해. 테스트 파일은 수정하지 마. 위 두 테스트가 통과하면 완료야.",
+    "mid": "brgr revise와 message 쪽(crates/brgr-cli/src/main.rs, crates/brgr-cli/src/message.rs, crates/brgr-store)에 버그가 두 개 있어. (1) 부모 git worktree 안에서 위임된 자식 task를 reject한 뒤 revise하면 'brgr control home and the source workspace must not overlap'로 거절된다. (2) attempt가 이미 끝난(terminal) 워커가 자기 task에 와 있던 메시지를 읽거나 ack하려 하면 'does not exist for this recipient'로 실패한다. 고쳐줘. 테스트 파일은 수정하지 마."
+  },
+  "answer": {
+    "must_mention": [],
+    "threshold": 1.0
+  },
+  "added": "2026-10-31T00:20:05+09:00",
+  "set": "hard",
+  "stable_grade": true
+}
